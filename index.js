@@ -52,19 +52,55 @@ app.put("/add-customer", async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  const user = req.body;
-  const result = await authentication.insertOne(user);
-  res.send(result);
+  
+  try {
+    const user = req.body;
+    
+    // Since _id comes as a string from frontend, convert it to ObjectId
+    const filter = { _id: new ObjectId(user._id) };
+    
+    // Remove _id from the update data to avoid modifying it
+    const updateData = { ...user };
+    delete updateData._id;
+    
+    const result = await authentication.updateOne(
+      filter,
+      { $set: updateData }
+    );
+    
+    res.send(result);
+  } catch (error) {
+    console.error("Update error:", error);
+    res.status(500).send({ error: "Failed to update customer" });
+  }
 });
+
+
+
 
 app.get("/get-customer", async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  const query = {};
-  const result = await authentication.find(query).toArray();
-  res.send(result);
+  
+  try {
+    const query = {};
+    const customers = await authentication.find(query).toArray();
+    
+    // Convert ObjectId to string for frontend compatibility
+    const result = customers.map(customer => ({
+      ...customer,
+      _id: customer._id.toString() // Convert ObjectId to string
+    }));
+    
+    res.send(result);
+  } catch (error) {
+    console.error("Get error:", error);
+    res.status(500).send({ error: "Failed to fetch customers" });
+  }
 });
+
+
 
 app.listen(port, () => {
   console.log(`Task app listening on ${port}`);
