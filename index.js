@@ -10,7 +10,7 @@ import {
 dotenv.config();
 const app = express();
 app.use(cors());
-const port = 5000;
+const port = 7000;
 const nodeEnv = process.env.MONGO_URI;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
